@@ -17,7 +17,13 @@ claude plugin marketplace add mshmsh03/mshmsh-skills
 claude plugin install mshmsh-study@mshmsh-skills
 ```
 
+Then turn on updates once: type `/plugin`, open the **Marketplaces** tab, pick **mshmsh-skills** and turn auto-update on. It is off by default for marketplaces outside Anthropic's. Without it, run `claude plugin update mshmsh-study@mshmsh-skills` when you want the newest version.
+
 Skills installed this way are named after their plugin, for example `/mshmsh-study:mshmsh-study`.
+
+## How updates work
+
+Each skill's repo is the source. When a change is merged into its `main` branch, that commit becomes the new version: the Claude app picks it up by itself when Sync automatically is on, and Claude Code picks it up on its next update.
 
 ## Licence
 
