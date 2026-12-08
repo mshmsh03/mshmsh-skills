@@ -1,8 +1,9 @@
-# Every hour, records the latest commit of each skill's main branch in
-# versions.json. When a skill changed, the commit this job makes is what tells
-# the Claude app to sync this marketplace, so everyone with "Sync automatically"
-# on gets the new version without doing anything. A push to a skill's own repo
-# doesn't reach the app by itself.
+# Records the latest commit of each skill's main branch in versions.json. When a
+# skill changed, the commit this job makes is what tells the Claude app to sync
+# this marketplace, so everyone with "Sync automatically" on gets the new version
+# without doing anything. A push to a skill's own repo doesn't reach the app by
+# itself: each skill repo's update-marketplace.yml starts this job when its main
+# changes, and the hourly schedule is a backup.
 name: Sync versions
 
 on:
