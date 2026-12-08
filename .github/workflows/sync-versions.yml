@@ -1,0 +1,49 @@
+# Every hour, records the latest commit of each skill's main branch in
+# versions.json. When a skill changed, the commit this job makes is what tells
+# the Claude app to sync this marketplace, so everyone with "Sync automatically"
+# on gets the new version without doing anything. A push to a skill's own repo
+# doesn't reach the app by itself.
+name: Sync versions
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-versions
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record each skill's latest commit
+        id: versions
+        run: |
+          node - <<'EOF'
+          const { execFileSync } = require("node:child_process");
+          const fs = require("node:fs");
+          const { plugins } = JSON.parse(fs.readFileSync(".claude-plugin/marketplace.json", "utf8"));
+          const before = fs.existsSync("versions.json") ? JSON.parse(fs.readFileSync("versions.json", "utf8")) : {};
+          const after = {};
+          for (const { name, source } of plugins) {
+            const url = source.url ?? `https://github.com/${source.repo}.git`;
+            after[name] = execFileSync("git", ["ls-remote", url, "HEAD"], { encoding: "utf8" }).split("\t")[0];
+          }
+          const changed = Object.keys(after).filter((name) => before[name] !== after[name]);
+          fs.writeFileSync("versions.json", JSON.stringify(after, null, 2) + "\n");
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed.join(", ")}\n`);
+          console.log(changed.length ? `Changed: ${changed.join(", ")}` : "No skill changed.");
+          EOF
+      - name: Commit, so the Claude app syncs
+        if: steps.versions.outputs.changed != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add versions.json
+          git commit -m "New version of ${{ steps.versions.outputs.changed }}"
+          git push
