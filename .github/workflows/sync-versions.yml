@@ -22,6 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The latest main, not the commit the run was queued on. A run that
+          # waited behind another one must start from that run's commit, or its
+          # push is rejected (this happened on Dec 8 when four skills changed at once).
+          ref: main
       - name: Record each skill's latest commit
         id: versions
         run: |
@@ -47,4 +52,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add versions.json
           git commit -m "New version of ${{ steps.versions.outputs.changed }}"
-          git push
+          # If main moved while this ran, put this commit on top and push again.
+          git push || { git pull --rebase origin main && git push; }
