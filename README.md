@@ -28,7 +28,8 @@ Skills installed this way are named after their plugin, for example `/mshmsh-stu
 
 Each skill's repo is the source. When a change is merged into its `main` branch, that commit becomes the new version.
 
-- **Claude app:** the app syncs this marketplace when this repo changes, not when a skill's repo does. So a job here (`.github/workflows/sync-versions.yml`) checks the four repos every hour and records their latest commit in `versions.json`. When a skill changed, that commit makes the app sync, and with Sync automatically on the new version arrives within about an hour. To get it sooner, click **Check for updates** on this marketplace in Customize > Plugins.
+- **Claude app:** the app syncs this marketplace when this repo changes, not when a skill's repo does. So when a skill's `main` changes, that repo's `update-marketplace.yml` starts a job here (`.github/workflows/sync-versions.yml`) that records the four repos' latest commits in `versions.json`. That commit makes the app sync, and with Sync automatically on the new version arrives by itself. The job also runs every hour as a backup. To get a version right away, click **Check for updates** on this marketplace in Customize > Plugins.
+- **The token behind it:** a skill repo can start that job only with its `MARKETPLACE_TOKEN` secret, a fine-grained GitHub token with Actions "Read and write" on this repo only. Without it, the skill repo skips the step. The token expires on the date chosen when it was made. Then make a new one and save it again in the four skill repos.
 - **Claude Code, as a plugin:** auto-update (turned on once in `/plugin`) brings it at the next start, or run `claude plugin update <skill>@mshmsh-skills`.
 - **Installed with `npx skills add`:** nothing tells you. Run the same install command again now and then, or install it as a plugin instead.
 
